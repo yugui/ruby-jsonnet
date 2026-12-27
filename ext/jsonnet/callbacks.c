@@ -229,8 +229,7 @@ vm_register_native_callback(VALUE self, VALUE name, VALUE callback, VALUE params
 
     params = rb_Array(params);
     cstr_params.len = RARRAY_LEN(params);
-    cstr_params.buf = (const char **)rb_alloc_tmp_buffer(
-	&cstr_params.store, sizeof(const char *const) * (cstr_params.len + 1));
+    cstr_params.buf = RB_ALLOCV_N(const char *, cstr_params.store, cstr_params.len + 1);
     for (i = 0; i < cstr_params.len; ++i) {
 	const VALUE pname = rb_to_symbol(RARRAY_AREF(params, i));
 	rubyjsonnet_assert_asciicompat(pname);
@@ -245,7 +244,7 @@ vm_register_native_callback(VALUE self, VALUE name, VALUE callback, VALUE params
     jsonnet_native_callback(vm->vm, rb_id2name(RB_SYM2ID(name)), native_callback_entrypoint, ctx,
 			    cstr_params.buf);
 
-    rb_free_tmp_buffer(&cstr_params.store);
+    RB_ALLOCV_END(cstr_params.store);
 
     RB_REALLOC_N(vm->native_callbacks.contexts, struct native_callback_ctx *,
 		 vm->native_callbacks.len + 1);
