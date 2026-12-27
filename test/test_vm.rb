@@ -390,6 +390,16 @@ class TestVM < Test::Unit::TestCase
     assert_true called
   end
 
+  test "Jsonnet::VM#define_function works with many parameters" do
+    vm = Jsonnet::VM.new
+    names = (1..200).map {|i| "x#{i}" }
+    vm.define_function("mySum", eval("->(#{names.join(',')}) { [#{names.join(',')}].sum }"))
+
+    result = vm.evaluate("std.native('mySum')(#{(1..200).to_a.join(',')})")
+    GC.start
+    assert_equal (1..200).sum, JSON.load(result)
+  end
+
   test "Jsonnet::VM#define_function passes various types of arguments" do
     [
       [%q(null), nil],

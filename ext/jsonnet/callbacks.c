@@ -125,7 +125,7 @@ import_callback_entrypoint(void *ctx, const char *base, const char *rel, char **
     rb_ary_push(args, rb_enc_str_new_cstr(rel, rb_filesystem_encoding()));
     result = rb_protect(invoke_callback, args, &state);
 
-    rb_ary_free(args);
+    RB_GC_GUARD(args);
 
     if (state) {
 	VALUE msg = rescue_callback(state, "cannot import %s from %s", rel, base);
@@ -196,7 +196,7 @@ native_callback_entrypoint(void *data, const struct JsonnetJsonValue *const *arg
 
     result = rb_protect(invoke_callback, args, &state);
 
-    rb_ary_free(args);
+    RB_GC_GUARD(args);
 
     if (state) {
 	VALUE msg = rescue_callback(state, "something wrong in %" PRIsVALUE, ctx->callback);
